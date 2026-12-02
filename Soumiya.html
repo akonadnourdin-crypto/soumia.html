@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مغامرة سمية ❤️</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:white;
+ text-align:center;
+ background:linear-gradient(160deg,#25051c,#701044,#b52b70);
+ overflow-x:hidden;
+}
+.stars{
+ position:fixed;inset:0;pointer-events:none;
+ background-image:
+ radial-gradient(white 1px,transparent 1px),
+ radial-gradient(#ffc2e2 1px,transparent 1px);
+ background-size:55px 55px,90px 90px;
+ opacity:.5;
+}
+.container{
+ position:relative;
+ width:92%;max-width:480px;
+ margin:35px auto;
+ padding:25px 18px;
+ border:1px solid #ffb6da;
+ border-radius:25px;
+ background:#430b35dd;
+ box-shadow:0 0 30px #ff5ca8;
+}
+h1{color:#ffb6da}
+.moon{font-size:65px;margin:10px}
+p{line-height:1.8}
+button{
+ border:0;border-radius:16px;
+ padding:14px 18px;margin:7px;
+ font-size:17px;font-weight:bold;
+ color:#751044;background:#ffd2e8;
+ cursor:pointer;
+ box-shadow:0 4px 12px #19001666;
+}
+button:hover{background:white;transform:scale(1.04)}
+.choices{display:flex;flex-direction:column}
+.choice{width:100%}
+.hidden{display:none}
+#message{
+ color:#ffd4e9;
+ font-size:19px;
+ min-height:55px;
+ margin:15px 0;
+}
+.score{color:#ffe08b;font-size:20px}
+.decor{font-size:35px;margin:15px}
+</style>
+</head>
+
+<body>
+<div class="stars"></div>
+
+<div class="container">
+ <div class="moon">🌙</div>
+ <h1>أهلاً بك يا سمية ❤️</h1>
+ <p>
+  مرحباً بك في مغامرتك الصغيرة!
+  <br>
+  أمامك أسئلة واختيارات مضحكة.
+  <br>
+  هل أنت مستعدة؟
+ </p>
+
+ <div class="decor">🌹 💗 🍫</div>
+
+ <button onclick="startGame()">ابدئي المغامرة ✨</button>
+
+ <div id="game" class="hidden">
+  <h2 id="question"></h2>
+  <div id="choices" class="choices"></div>
+  <div id="message"></div>
+  <div class="score">⭐ نقاطك: <span id="score">0</span></div>
+  <button id="next" class="hidden" onclick="nextQuestion()">التالي ❤️</button>
+ </div>
+
+ <div id="ending" class="hidden">
+  <h1>وصلتِ إلى قصر القمر! 🌙</h1>
+  <div class="decor">🌹 🌹 💗 🍫 💗 🌹</div>
+  <h2>مبروك يا سمية! 🎉</h2>
+  <p>لقد جمعتِ <span id="finalScore"></span> نقطة!</p>
+  <p>
+   سمية، هل تعلمين أن هناك شخصاً
+   يراكِ أجمل من كل الورود؟
+  </p>
+  <h2>نورالدين أكناض ❤️</h2>
+  <p>يحبك جداً جداً! ❤️</p>
+  <p>Nourdin Aknad loves you very, very much! ❤️</p>
+  <button onclick="location.reload()">إعادة اللعب 🔄</button>
+ </div>
+</div>
+
+<script>
+let score=0;
+let current=0;
+
+const questions=[
+ {
+  q:"السؤال الأول 😂 هل تحبين نورالدين؟",
+  options:[
+   ["نعم ❤️","إجابة رائعة! حصلتِ على نقطتين!"],
+   ["لا 😂","لا بأس! نورالدين يهديك نقطة لأنه يحبك!"]
+  ],
+  points:[2,1]
+ },
+ {
+  q:"السؤال الثاني 🌸 هل تعرفين أنك جميلة؟",
+  options:[
+   ["نعم 😎","أحسنتِ! ثقتك بنفسك جميلة!"],
+   ["لا 🙈","أنتِ جميلة جداً جداً! ثقي بنفسك!"]
+  ],
+  points:[2,2]
+ },
+ {
+  q:"السؤال الثالث 🍫 ماذا تختارين؟",
+  options:[
+   ["الورود 🌹","اختيار رومانسي! 3 نقاط!"],
+   ["الشوكولاتة 🍫","اختيار لذيذ! 3 نقاط!"],
+   ["نورالدين ❤️","ههههه اختيار ذكي! 100 نقطة!"]
+  ],
+  points:[3,3,100]
+ },
+ {
+  q:"السؤال الرابع 🤭 من الأكثر رومانسية؟",
+  options:[
+   ["سمية 🌷","طبعاً! ملكة الرومانسية!"],
+   ["نورالدين ❤️","يحاول أن ينافسك يا سمية! 😂"]
+  ],
+  points:[3,3]
+ },
+ {
+  q:"السؤال الخامس 🎁 ماذا تريدين كهدية؟",
+  options:[
+   ["باقة ورود 🌹","تستحقين أجمل الورود!"],
+   ["علبة شوكولاتة 🍫","هدية لذيذة مثلك!"],
+   ["رسالة من نورالدين 💌","هذه الهدية مليئة بالمحبة!"]
+  ],
+  points:[3,3,5]
+ }
+];
+
+function startGame(){
+ document.querySelector("h1").style.display="none";
+ document.querySelector(".container > p").style.display="none";
+ document.querySelector(".container > .decor").style.display="none";
+ document.querySelector(".container > button").style.display="none";
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ const q=questions[current];
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("message").textContent="";
+ document.getElementById("next").classList.add("hidden");
+
+ const choices=document.getElementById("choices");
+ choices.innerHTML="";
+
+ q.options.forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="choice";
+  btn.textContent=option[0];
+  btn.onclick=()=>choose(i);
+  choices.appendChild(btn);
+ });
+}
+
+function choose(i){
+ const q=questions[current];
+ score+=q.points[i];
+ document.getElementById("score").textContent=score;
+ document.getElementById("message").textContent=q.options[i][1];
+
+ document.querySelectorAll(".choice").forEach(b=>{
+  b.disabled=true;
+  b.style.opacity=".65";
+ });
+
+ document.getElementById("next").classList.remove("hidden");
+}
+
+function nextQuestion(){
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("ending").classList.remove("hidden");
+  document.getElementById("finalScore").textContent=score;
+ }
+}
+</script>
+</body>
+    </html>
+    
